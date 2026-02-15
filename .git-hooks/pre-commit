@@ -1,0 +1,12 @@
+#!/bin/sh
+echo "Running Code Quality Checks..."
+
+# Run Pint
+./vendor/bin/pint --test
+
+if [ $? -ne 0 ]; then
+    echo "❌ Code style issues found. Run 'composer fix' and try again."
+    exit 1
+fi
+
+echo "✅ Code style is perfect!"
