@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: laravel-api
+  namespace: laravel-local
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: laravel-api
+  template:
+    metadata:
+      labels:
+        app: laravel-api
+    spec:
+      containers:
+        - name: laravel-api
+          image: laravel-api:latest
+          imagePullPolicy: Never # Use local Docker image
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: laravel-config
+          env:
+            - name: DB_USERNAME
+              value: "laravel"
+            - name: DB_PASSWORD
+              value: "secret"
+            - name: APP_KEY
+              value: "base64:BTJBdPwjd7RebphraASTx6YPIowvF5kXEPkEHvQhv+c=" # Get from .env
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 5
